@@ -195,9 +195,12 @@
 //-- (kein Scripter) nicht. Daher hier gemeinsam fuer BEIDE explizit definiert —
 //-- der Scripter macht im TAS-Build #undef+#define (idempotent, kein Konflikt).
 #define USE_SML_SCRIPT_CMD
+#define USE_I2C
+#define USE_DISPLAY
+#define USE_UNIVERSAL_DISPLAY
 
 //-- Home Assistant + HTTPS-Client (gemeinsam)
-#define USE_HOME_ASSISTANT  //HA API (+12k code, +6 bytes mem)
+//#define USE_HOME_ASSISTANT  //HA API (+12k code, +6 bytes mem)
 #define USE_WEBCLIENT_HTTPS //für HA benötigt
 #define USE_TLS
 
