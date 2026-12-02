@@ -1,0 +1,46 @@
+name: Build Tasmota ESP32-C3 Display
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout ottelo config fork
+        uses: actions/checkout@v4
+        with:
+          path: overlay
+
+      - name: Checkout official Tasmota
+        uses: actions/checkout@v4
+        with:
+          repository: arendst/Tasmota
+          ref: v15.1.0
+          path: Tasmota
+
+      - name: Apply ottelo overlay
+        run: |
+          cp -rf overlay/tasmota/* Tasmota/tasmota/
+          cp -f overlay/platformio_tasmota_cenv.ini Tasmota/
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Build ESP32-C3 image
+        working-directory: Tasmota
+        run: pio run -e tasmota32c3_tas
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tasmota32c3-display
+          path: Tasmota/build_output/firmware/*
+          
