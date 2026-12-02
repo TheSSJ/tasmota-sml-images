@@ -36,7 +36,7 @@ jobs:
 
       - name: Build ESP32-C3 image
         working-directory: Tasmota
-        run: pio run -e tasmota32c3_tas
+        run: pio run -e tasmota32c3_ottelo_tc
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
