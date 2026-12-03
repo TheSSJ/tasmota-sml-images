@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: arendst/Tasmota
-          ref: 4b7991798
+          ref: 4b799179817724507f32945329b3c4abb86176bf
           path: Tasmota
 
       - name: Setup Python
