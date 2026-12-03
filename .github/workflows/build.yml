@@ -24,6 +24,13 @@ jobs:
           ref: 4b799179817724507f32945329b3c4abb86176bf
           path: Tasmota
 
+      - name: Checkout Gemu sources
+        uses: actions/checkout@v4
+        with:
+          repository: gemu2015/Sonoff-Tasmota
+          ref: dcec65bc756352b1251a66898cc383bd0cc02344
+          path: gemu
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -44,6 +51,17 @@ jobs:
           cp ottelo/ccache_wrapper.py Tasmota/
           cp ottelo/safeboot_alias.py Tasmota/
           cp ottelo/sort_firmware.py Tasmota/
+
+      - name: Apply Gemu display libraries
+        run: |
+          rsync -a --delete gemu/lib/lib_display/ Tasmota/lib/lib_display/
+
+      - name: Verify renderer compatibility
+        run: |
+          grep -R -n "class RendererCanvas" Tasmota/lib/lib_display/
+          grep -R -n "getTextSize" Tasmota/lib/lib_display/
+          grep -R -n "getSelectedFont" Tasmota/lib/lib_display/
+          grep -R -n "getFont" Tasmota/lib/lib_display/
 
       - name: Prepare PlatformIO
         working-directory: Tasmota
