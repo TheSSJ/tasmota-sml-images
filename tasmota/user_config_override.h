@@ -195,9 +195,6 @@
 //-- (kein Scripter) nicht. Daher hier gemeinsam fuer BEIDE explizit definiert —
 //-- der Scripter macht im TAS-Build #undef+#define (idempotent, kein Konflikt).
 #define USE_SML_SCRIPT_CMD
-#define USE_I2C
-#define USE_DISPLAY
-#define USE_UNIVERSAL_DISPLAY
 
 //-- Home Assistant + HTTPS-Client (gemeinsam)
 //#define USE_HOME_ASSISTANT  //HA API (+12k code, +6 bytes mem)
@@ -444,6 +441,24 @@
 #endif
 
 #endif // TASMOTA OTTELO
+// Custom OLED support for ESP32-C3 TinyC
+#if defined(TASMOTA32C3_OTTELO) && \
+    defined(OTTELO_VARIANT_TC) && \
+    !defined(FIRMWARE_SAFEBOOT)
+
+#ifndef USE_I2C
+#define USE_I2C
+#endif
+
+#ifndef USE_DISPLAY
+#define USE_DISPLAY
+#endif
+
+#ifndef USE_UNIVERSAL_DISPLAY
+#define USE_UNIVERSAL_DISPLAY
+#endif
+
+#endif
 
 
 #endif  // _USER_CONFIG_OVERRIDE_H_
