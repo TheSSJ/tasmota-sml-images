@@ -1,46 +1,64 @@
-name: Build Tasmota ESP32-C3 Display
+name: Build Ottelo TinyC ESP32-C3 OLED
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
-      - name: Checkout ottelo config fork
+      - name: Checkout Ottelo fork
         uses: actions/checkout@v4
         with:
-          path: overlay
+          path: ottelo
 
-      - name: Checkout official Tasmota
+      - name: Checkout Tasmota base
         uses: actions/checkout@v4
         with:
           repository: arendst/Tasmota
-          ref: v15.1.0
+          ref: 4b7991798
           path: Tasmota
 
-      - name: Apply ottelo overlay
-        run: |
-          cp -rf overlay/tasmota/* Tasmota/tasmota/
-          cp -f overlay/platformio_tasmota_cenv.ini Tasmota/
-
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
 
-      - name: Install PlatformIO
-        run: pip install -U platformio
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache rsync
+          pip install pioarduino
 
-      - name: Build ESP32-C3 image
+      - name: Apply Ottelo modifications
+        run: |
+          rsync -a ottelo/tasmota/ Tasmota/tasmota/
+          rsync -a ottelo/lib/ Tasmota/lib/
+
+          cp ottelo/platformio_tasmota_cenv.ini Tasmota/
+          cp ottelo/ccache_wrapper.py Tasmota/
+          cp ottelo/safeboot_alias.py Tasmota/
+          cp ottelo/sort_firmware.py Tasmota/
+
+      - name: Prepare PlatformIO
         working-directory: Tasmota
-        run: pio run -e tasmota32c3_ottelo_tc
+        run: |
+          cp platformio_override_sample.ini platformio_override.ini
 
-      - name: Upload firmware artifacts
+      - name: Build TinyC OLED firmware
+        working-directory: Tasmota
+        run: |
+          pio run -e tasmota32c3_ottelo_tc
+
+      - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
-          name: tasmota32c3-display
-          path: Tasmota/build_output/firmware/*
-          
+          name: tasmota32c3-ottelo-tinyc-oled
+          path: Tasmota/build_output/firmware/
+          if-no-files-found: error
+          retention-days: 30
